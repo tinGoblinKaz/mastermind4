@@ -1,0 +1,10 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+const source=await readFile(new URL('../src/utils/dates.js',import.meta.url),'utf8');
+const {dateKey,addDays,validDate,validTime,monthRange,monthCells,changeMonth,displayDate}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
+test('datas são locais, não UTC',()=>assert.equal(dateKey(new Date(2026,11,3,23,59)),'2026-12-03'));
+test('validação rejeita datas impossíveis',()=>{assert.equal(validDate('2025-02-29'),false);assert.equal(validDate('2024-02-29'),true);assert.equal(validDate('2026-13-01'),false);});
+test('mudança de ano e mês',()=>{assert.equal(addDays('2026-12-31',1),'2027-01-01');assert.equal(changeMonth('2026-12-03',1),'2027-01-01');assert.deepEqual(monthRange('2024-02-10'),['2024-02-01','2024-02-29']);});
+test('grade com deslocamento correto',()=>{const cells=monthCells('2026-12-01');assert.deepEqual(cells.slice(0,3),[null,null,'2026-12-01']);assert.equal(cells.at(-1),'2026-12-31');});
+test('horário e apresentação',()=>{assert.equal(validTime('23:59'),true);assert.equal(validTime('24:00'),false);assert.equal(displayDate('2026-12-03'),'03/12/2026');});
